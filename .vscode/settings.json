@@ -1,0 +1,56 @@
+{
+    "psi-header.config": {
+        "forceToTop": true,
+        "blankLinesAfter": 1,
+        "spacesBetweenYears": false,
+        "license": "AGPL",
+        "author": "Joe Stanley",
+        "initials": "JS",
+        "authorEmail": "joe@stanleysolutionsnw.com",
+        "company": "Stanley Solutions",
+        "copyrightHolder": "Joe Stanley",
+        "creationDateZero": "asIs",
+        "hostname": "myhostname",
+        "overridePathSeparator": "/"
+    },
+    "psi-header.changes-tracking": {
+        "isActive": true,
+        "modAuthor": "Modified By:",
+        "modDate": "Last Modified:",
+        "modDateFormat": "dd/MM/yyyy hh:nn:ss",
+        "include": ["cpp"],
+        "includeGlob": [],
+        "exclude": ["markdown", "json", "jsonc", "shellscript"],
+        "excludeGlob": ["./**/*/ignoreme.*"],
+        "autoHeader": "autoSave",
+        "enforceHeader": true,
+        "replace": [
+            "Filename:",
+            "Project"
+        ],
+        "updateLicenseVariables": false
+    },
+    "psi-header.variables": [
+        ["projectCreationYear", "2021"]
+    ],
+    "psi-header.lang-config": [
+        {
+            "language": "cpp",
+            "begin": "",
+            "prefix": "",
+            "end": ""
+        }
+    ],
+    "psi-header.templates": [
+        {
+            "language": "cpp",
+            "template": [
+                "/*******************************************************************************",
+                " * StanleyLockBox",
+                " * Joe Stanley | Stanley Solutions | <<year>>",
+                " * License: MIT",
+                " ******************************************************************************/"
+            ]
+        }
+    ]
+}

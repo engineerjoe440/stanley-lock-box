@@ -343,6 +343,8 @@ void setup() {
    * Setup Function:
    * Prepare the System.
    ****************************************************************************/
+  // Setup serial port
+  Serial.begin(9600);
   // Setup Pins
   pinMode(ledPin, OUTPUT);
   pinMode(solenoidPin, OUTPUT);
@@ -353,9 +355,7 @@ void setup() {
   pinMode(rgbLEDPinR, OUTPUT);
   pinMode(rgbLEDPinG, OUTPUT);
   pinMode(rgbLEDPinB, OUTPUT);
-  pinMode(redWirePin, INPUT_PULLUP);
-  pinMode(whiteWirePin, INPUT_PULLUP);
-  pinMode(greenWirePin, INPUT_PULLUP);
+  initWirePins();
   // Setup Servo
   knockServo.attach(servoPin);
   knockServo.write(0);
@@ -370,8 +370,6 @@ void setup() {
   digitalWrite(rgbLEDPinR, HIGH);
   digitalWrite(rgbLEDPinG, LOW);
   digitalWrite(rgbLEDPinB, LOW);
-  // Setup serial port
-  Serial.begin(9600);
   // Initialize Device
   Serial.println("Initializing I2C devices...");
   /* Initialise the sensor */

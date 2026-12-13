@@ -2,6 +2,8 @@
  * StanleyLockBox
  * Joe Stanley | Stanley Solutions | 2025
  ******************************************************************************/
+#ifndef COMMON_H
+#define COMMON_H
 
 #include <Arduino.h>
 #include <stdio.h>
@@ -10,23 +12,27 @@
 
 // Constant Pin Definitions
 #define randomSeedPin A0
-#define ledPin A5
-#define solenoidPin 63
-#define servoPin 12
 #define knockPin A3
+#define ledPin A5
+// Used Pins: 0, 2, 3, 4, 5, 6, 7, 8 (Keypad)
+#define rgbLEDPinR 9
+#define rgbLEDPinB 10
+#define rgbLEDPinG 11
+#define servoPin 12
+#define redButton 28
+#define greenButton 29
+#define blueButton 30
+#define morseBeepPin 32
+#define greenWirePin 35
+#define blackWirePin 37
+#define redWirePin 39
 #define binary1Pin 43
-#define binary2Pin 49
 #define binary4Pin 45
 #define binary8Pin 47
-#define morseBeepPin 32
+#define binary2Pin 49
 #define ledSegmentDIO 51
 #define ledSegmentCLK 53
-#define rgbLEDPinR 9
-#define rgbLEDPinG 11
-#define rgbLEDPinB 10
-#define redWirePin 39
-#define greenWirePin 35
-#define whiteWirePin 37
+#define solenoidPin 63
 
 // Other Definitions
 #define CW_SPEED 15
@@ -53,3 +59,5 @@ void setRGBHex(uint32_t hexColor);
 uint8_t readBinarySwitches(void);
 bool timedOut(uint32_t numMillis, uint32_t &startTime);
 bool inRange(uint16_t value, uint16_t target, uint16_t tolerance);
+
+#endif // COMMON_H
