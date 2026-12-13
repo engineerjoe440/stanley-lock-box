@@ -34,11 +34,14 @@ three characters remain the active input.
 
 At startup a random five-color sequence of red, green, and blue is chosen and
 printed to the serial console (e.g. `RGB Pattern: RGBRG`). The RGB LED flashes
-the sequence twice (400 ms on every 600 ms), then the 7-segment display scrolls
-"Match the pattern". Press the matching red, green, and blue buttons in order,
-roughly in time with the flashes (each press within 300 ms of its expected
-time, measured from the first press). A wrong color, bad timing, or three
-seconds of inactivity replays the pattern.
+the sequence twice (400 ms on every 600 ms). Once the sequence finishes, press
+the matching red, green, and blue buttons in order, roughly in time with the
+flashes (each press within 500 ms of its expected time, measured from the
+first press). The serial console updates a single line such as
+`[ R - G - x - B - _ ]`: `x` marks a wrong or mistimed press or a missed
+position, and `_` marks a position still awaiting input. After all five
+positions, any `x` causes the pattern to replay. The first press starts the
+timing, so the puzzle waits indefinitely for it.
 
 ## Binary switches
 
@@ -58,9 +61,11 @@ wire to advance. When no cut wire is available, the prompt instead sends
 The LED first displays the target color for five seconds. Hold the red, green,
 or blue button to increase that channel; the channels can be adjusted in any
 order or simultaneously, and wrap from 255 to 0. The LED shows the current mix.
-After five seconds without a change, the LED flashes white twice and displays
-the target again. If the mix matches the target within the puzzle's tolerance,
-the box advances; otherwise, adjustment resumes with the previous mix. Button
+The serial console also shows the mix, updating the same line with backspaces
+up to four times per second (use a terminal that interprets backspaces).
+As soon as the mix matches the target within the puzzle's tolerance, the box
+advances. After five seconds without a change, the LED flashes white twice and
+displays the target again, then adjustment resumes with the previous mix. Button
 input is ignored while the flashes and target are displayed. Connect the red,
 green, and blue buttons to pins 28, 29, and 30 respectively, with each button
 switching its pin to ground (the internal pull-ups are enabled).

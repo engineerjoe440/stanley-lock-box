@@ -41,10 +41,11 @@
 #define UNLATCH_PERIOD 20UL // seconds
 
 // Static Colors
-const uint32_t hanPurple = 0x5218fa; // Han Purple #5218fa | rgb(82,24,250)
-const uint8_t hanPurple_r = 82;
-const uint8_t hanPurple_g = 24;
-const uint8_t hanPurple_b = 250;
+const uint32_t desiredMatchColor = 0x800000; // Purple #800000 | rgb(128,0,0)
+const uint8_t desiredMatchColor_r = 128;
+const uint8_t desiredMatchColor_g = 0;
+const uint8_t desiredMatchColor_b = 0;
+const uint8_t colorThreshold = 40;
 
 const String keyCode = "1B5";
 const char morseExpectation = '2';

@@ -63,5 +63,5 @@ bool timedOut(uint32_t numMillis, uint32_t &startTime) {
 
 bool inRange(uint16_t value, uint16_t target, uint16_t tolerance) {
   // Check if a Value is within a Target +/- Tolerance
-  return (value >= (target - tolerance)) && (value <= (target + tolerance));
+  return value >= target ? value - target <= tolerance : target - value <= tolerance;
 }

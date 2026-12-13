@@ -194,23 +194,11 @@ bool caseState_rgbLED(void) {
 
 bool caseState_rgbPattern(void) {
   static bool started = false;
-  static bool scrolling = false;
   if (!started) {
     beginColorPattern();
     started = true;
   }
   bool result = updateColorPattern();
-  if (colorPatternScrolling()) {
-    if (!scrolling) {
-      scrolling = true;
-      ledSegment.clearScreen();
-      ledSegment.display("Match the pattern", true, false, 4);
-    }
-    ledSegment.refresh()->scrollLeft(300);
-  } else if (scrolling) {
-    scrolling = false;
-    ledSegment.clearScreen();
-  }
   if (result) {
     started = false;
     setRGB(0, 0, 0);
@@ -370,8 +358,14 @@ void loop() {
   // Read Binary Inputs, Always
   if ((newBinary = readBinarySwitches()) != lastBinary) {
     lastBinary = newBinary;
-    Serial.print("\nBinary Value: ");
+    Serial.print(state == RGB_SET || state == RGB_PATTERN ?
+      "\r\nBinary Value: " : "\nBinary Value: ");
     Serial.println(newBinary);
+    if (state == RGB_SET) {
+      redrawRGBInputSerial();
+    } else if (state == RGB_PATTERN) {
+      redrawColorPatternSerial();
+    }
   }
 
   now = millis();

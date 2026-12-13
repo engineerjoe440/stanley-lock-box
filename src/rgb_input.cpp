@@ -15,9 +15,11 @@ const uint32_t buttonRepeatMs = 20;
 const uint32_t inactivityMs = 5000;
 const uint32_t flashMs = 200;
 const uint32_t targetDisplayMs = 5000;
+const uint32_t colorPrintIntervalMs = 250;
+const size_t colorLineLength = sizeof("Red: 000  |  Green: 000  |  Blue: 000") - 1;
 
 enum class InputPhase { Target, Editing, FlashOn, FlashOff };
-enum class PatternPhase { Show, Scroll, Listen };
+enum class PatternPhase { Show, Listen };
 
 // Each step is lit for patternOnMs of its patternStepMs; the pattern is shown
 // twice with a pause between repeats.
@@ -26,10 +28,9 @@ const uint32_t patternOnMs = 400;
 const uint32_t patternGapMs = 1000;
 const uint32_t patternRoundMs = patternLength * patternStepMs + patternGapMs;
 const uint32_t patternShowMs = 2 * patternRoundMs;
-const uint32_t patternScrollMs = 7000;
-const uint32_t patternTimingToleranceMs = 300;
-const uint32_t patternIdleMs = 3000;
+const uint32_t patternTimingToleranceMs = 500;
 const uint32_t debounceMs = 30;
+const size_t patternLineLength = 4 * patternLength + 1;
 
 struct ButtonState {
     uint8_t pin;
@@ -45,14 +46,16 @@ ButtonState buttons[] = {
 InputPhase phase;
 uint32_t phaseStart;
 uint32_t lastChange;
+uint32_t lastColorPrint;
 uint8_t flashes;
-bool matched;
+bool colorPrintPending;
 
 PatternPhase patternPhase;
 uint32_t patternPhaseStart;
 uint32_t patternFirstPress;
-uint32_t patternLastPress;
 uint8_t patternPresses;
+bool patternFailed;
+char patternResults[patternLength];
 ButtonState patternButtons[] = {
     {redButton, false, 0},
     {greenButton, false, 0},
@@ -64,11 +67,40 @@ void showPatternColor(PatternColor color) {
         color == PatternBlue ? 255 : 0);
 }
 
+void printPatternResults() {
+    Serial.print("[ ");
+    for (uint8_t i = 0; i < patternLength; ++i) {
+        char result[] = {patternResults[i], '\0'};
+        Serial.print(result);
+        Serial.print(i + 1 == patternLength ? " ]" : " - ");
+    }
+}
+
+void updatePatternResult(char result) {
+    patternResults[patternPresses++] = result;
+    patternFailed |= result == 'x';
+    for (size_t i = 0; i < patternLineLength; ++i) {
+        Serial.print("\b");
+    }
+    printPatternResults();
+}
+
 void restartPattern(uint32_t now) {
     patternPhase = PatternPhase::Show;
     patternPhaseStart = now;
     patternPresses = 0;
     setRGB(0, 0, 0);
+}
+
+bool finishPattern(uint32_t now) {
+    Serial.println("");
+    if (patternFailed) {
+        Serial.println("RGB Pattern Failed");
+        restartPattern(now);
+        return false;
+    }
+    Serial.println("RGB Pattern Passed!");
+    return true;
 }
 
 // Return true once for each new, debounced press of a button.
@@ -102,6 +134,15 @@ bool updateButton(ButtonState &button, uint8_t &value, uint32_t now) {
     return false;
 }
 
+void printUserColor() {
+    char line[colorLineLength + 1];
+    snprintf(line, sizeof(line), "Red: %03u  |  Green: %03u  |  Blue: %03u",
+        static_cast<unsigned int>(rgbInputColor.red),
+        static_cast<unsigned int>(rgbInputColor.green),
+        static_cast<unsigned int>(rgbInputColor.blue));
+    Serial.print(line);
+}
+
 // Resume adjustment with the saved mix and a fresh inactivity timer.
 void startEditing(uint32_t now) {
     for (ButtonState &button : buttons) {
@@ -110,7 +151,24 @@ void startEditing(uint32_t now) {
     lastChange = now;
     phase = InputPhase::Editing;
     setRGB(rgbInputColor.red, rgbInputColor.green, rgbInputColor.blue);
+    redrawRGBInputSerial();
 }
+}
+
+// Restore the editable readout after another serial message.
+void redrawRGBInputSerial() {
+    if (phase == InputPhase::Editing) {
+        Serial.println("User Color:");
+        printUserColor();
+        colorPrintPending = false;
+        lastColorPrint = millis();
+    }
+}
+
+void redrawColorPatternSerial() {
+    if (patternPhase == PatternPhase::Listen) {
+        printPatternResults();
+    }
 }
 
 // The buttons connect their pins to ground when pressed. Also choose the
@@ -134,26 +192,20 @@ void initRGBButtons() {
 // Start a new puzzle with a black mix and display the target first.
 void beginRGBInput() {
     rgbInputColor = {0, 0, 0};
-    matched = false;
     phase = InputPhase::Target;
     phaseStart = millis();
-    setRGBHex(hanPurple);
+    setRGBHex(desiredMatchColor);
 }
 
 // Advance the non-blocking prompt, editing, and feedback phases.
-// Return true only after a matching mix has received its feedback.
+// Return true as soon as an adjusted mix matches the target.
 bool updateRGBInput() {
     const uint32_t now = millis();
 
     switch (phase) {
     case InputPhase::Target:
-        // After showing the target, either finish or restore the editable mix.
+        // After showing the target, restore the editable mix.
         if (now - phaseStart >= targetDisplayMs) {
-            if (matched) {
-                Serial.println("RGB Input Passed!");
-                setRGB(0, 0, 0);
-                return true;
-            }
             startEditing(now);
         }
         break;
@@ -163,18 +215,36 @@ bool updateRGBInput() {
         bool changed = updateButton(buttons[0], rgbInputColor.red, now);
         changed |= updateButton(buttons[1], rgbInputColor.green, now);
         changed |= updateButton(buttons[2], rgbInputColor.blue, now);
+        const bool matched = changed &&
+            inRange(rgbInputColor.red, desiredMatchColor_r, colorThreshold) &&
+            inRange(rgbInputColor.green, desiredMatchColor_g, colorThreshold) &&
+            inRange(rgbInputColor.blue, desiredMatchColor_b, colorThreshold);
         if (changed) {
             lastChange = now;
+            colorPrintPending = true;
             setRGB(rgbInputColor.red, rgbInputColor.green, rgbInputColor.blue);
         } else if (now - lastChange >= inactivityMs) {
-            // Snapshot the match before starting the two-flash reminder.
-            matched = inRange(rgbInputColor.red, hanPurple_r, 10) &&
-                inRange(rgbInputColor.green, hanPurple_g, 10) &&
-                inRange(rgbInputColor.blue, hanPurple_b, 10);
             flashes = 0;
             phase = InputPhase::FlashOn;
             phaseStart = now;
             setRGB(255, 255, 255);
+        }
+        if (colorPrintPending && (now - lastColorPrint >= colorPrintIntervalMs ||
+                phase != InputPhase::Editing || matched)) {
+            for (size_t i = 0; i < colorLineLength; ++i) {
+                Serial.print("\b");
+            }
+            printUserColor();
+            colorPrintPending = false;
+            lastColorPrint = now;
+        }
+        if (phase != InputPhase::Editing || matched) {
+            Serial.println("");
+        }
+        if (matched) {
+            Serial.println("RGB Input Passed!");
+            setRGB(0, 0, 0);
+            return true;
         }
         break;
     }
@@ -194,7 +264,7 @@ bool updateRGBInput() {
             // After the second flash, show the target before continuing.
             if (++flashes == 2) {
                 phase = InputPhase::Target;
-                setRGBHex(hanPurple);
+                setRGBHex(desiredMatchColor);
             } else {
                 phase = InputPhase::FlashOn;
                 setRGB(255, 255, 255);
@@ -214,12 +284,7 @@ void beginColorPattern() {
     restartPattern(millis());
 }
 
-// True while the 7-segment display should scroll the instruction message.
-bool colorPatternScrolling() {
-    return patternPhase == PatternPhase::Scroll;
-}
-
-// Advance the non-blocking show, scroll, and listen phases.
+// Advance the non-blocking show and listen phases.
 // Return true once the user has pressed the pattern in time.
 bool updateColorPattern() {
     const uint32_t now = millis();
@@ -229,8 +294,16 @@ bool updateColorPattern() {
     case PatternPhase::Show: {
         if (elapsed >= patternShowMs) {
             setRGB(0, 0, 0);
-            patternPhase = PatternPhase::Scroll;
-            patternPhaseStart = now;
+            patternPhase = PatternPhase::Listen;
+            patternPresses = 0;
+            patternFailed = false;
+            for (char &result : patternResults) {
+                result = '_';
+            }
+            for (ButtonState &button : patternButtons) {
+                button.pressed = digitalRead(button.pin) == LOW;
+            }
+            printPatternResults();
             break;
         }
         const uint32_t inRound = elapsed % patternRoundMs;
@@ -243,21 +316,16 @@ bool updateColorPattern() {
         break;
     }
 
-    case PatternPhase::Scroll:
-        if (elapsed >= patternScrollMs) {
-            patternPhase = PatternPhase::Listen;
-            patternPresses = 0;
-            for (ButtonState &button : patternButtons) {
-                button.pressed = digitalRead(button.pin) == LOW;
-            }
-        }
-        break;
-
     case PatternPhase::Listen:
-        if (patternPresses > 0 && now - patternLastPress >= patternIdleMs) {
-            Serial.println("RGB Pattern Timed Out");
-            restartPattern(now);
-            break;
+        if (patternPresses > 0) {
+            while (patternPresses < patternLength &&
+                    now - patternFirstPress >
+                        patternPresses * patternStepMs + patternTimingToleranceMs) {
+                updatePatternResult('x');
+            }
+            if (patternPresses == patternLength) {
+                return finishPattern(now);
+            }
         }
         for (uint8_t i = 0; i < 3; ++i) {
             if (!patternPressed(patternButtons[i], now)) {
@@ -270,15 +338,10 @@ bool updateColorPattern() {
             const int32_t error = static_cast<int32_t>(now - patternFirstPress) - expected;
             const bool onTime = error >= -static_cast<int32_t>(patternTimingToleranceMs) &&
                 error <= static_cast<int32_t>(patternTimingToleranceMs);
-            if (static_cast<uint8_t>(colorPattern[patternPresses]) != i || !onTime) {
-                Serial.println("RGB Pattern Failed");
-                restartPattern(now);
-                break;
-            }
-            patternLastPress = now;
-            if (++patternPresses == patternLength) {
-                Serial.println("RGB Pattern Passed!");
-                return true;
+            const bool correct = static_cast<uint8_t>(colorPattern[patternPresses]) == i;
+            updatePatternResult(correct && onTime ? "RGB"[i] : 'x');
+            if (patternPresses == patternLength) {
+                return finishPattern(now);
             }
         }
         break;

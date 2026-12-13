@@ -23,8 +23,9 @@ extern PatternColor colorPattern[patternLength];
 void initRGBButtons();
 void beginRGBInput();
 bool updateRGBInput();
+void redrawRGBInputSerial();
 void beginColorPattern();
 bool updateColorPattern();
-bool colorPatternScrolling();
+void redrawColorPatternSerial();
 
 #endif // RGB_INPUT_H
