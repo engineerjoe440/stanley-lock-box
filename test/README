@@ -9,3 +9,6 @@ in the development cycle.
 
 More information about PlatformIO Unit Testing:
 - https://docs.platformio.org/page/plus/unit-testing.html
+
+The RGB input host test can also be run without hardware:
+g++ -std=c++11 -Itests/host -Isrc tests/host/rgb_input_test.cpp src/rgb_input.cpp -o /tmp/stanley-rgb-test && /tmp/stanley-rgb-test

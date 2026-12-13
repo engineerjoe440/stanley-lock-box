@@ -14,6 +14,7 @@
 #include "common.h"
 #include "keypad.h"
 #include "fsm.h"
+#include "rgb_input.h"
 #include "wireColors.h"
 
 Keypad keypad = Keypad( makeKeymap(keys), pin_rows, pin_column, KEYPAD_ROWS, KEYPAD_COLUMNS );
@@ -169,104 +170,15 @@ bool caseState_morse(uint32_t elapsedMs, wireColor_t wireToCut) {
 }
 
 bool caseState_rgbLED(void) {
-  static String inputCode = "   "; // Start with three spaces as empty characters
-  static bool reserved = false;
-  static uint32_t colorTime, watchdogTime;
-  bool result = false;
-  char key;
-  uint8_t r, g, b;
-
-  if (!reserved) {
-    reserved = true;
-    // Make sure there's PLENTY of space... just because
-    inputCode.reserve(32);
+  static bool started = false;
+  if (!started) {
+    beginRGBInput();
+    started = true;
   }
-
-  // Set the RGB LED to a Specific Color to Show User What they Need to Set
-  setRGBHex(hanPurple);
-  delay(5000); // ms
-  setRGB(0, 0, 0);
-
-  Serial.println("Ready for Red Input:");
-  while (!timedOut(rgbEntryDelay, colorTime) && !timedOut(watchdogTimeout, watchdogTime)) {
-    key = keypad.getKey();
-    // Update key-press queue when key is valid
-    if (key) {
-      // Trim off the first Character and add new key
-      inputCode = inputCode.substring(1, 3) + key;
-      Serial.print("Input Code: ");
-      Serial.print(inputCode);
-      Serial.print("\t  Red Input: ");
-      r = inputCode.toInt();
-      Serial.println(r);
-      setRGB(r, 0, 0);
-      colorTime = 0;
-    }
-    if (inputCode == "   ") {
-      colorTime = 0;
-    }
-  }
-  inputCode = "   ";
-  colorTime = 0;
-  flashLED();
-
-  Serial.println("Ready for Green Input:");
-  while (!timedOut(rgbEntryDelay, colorTime) && !timedOut(watchdogTimeout, watchdogTime)) {
-    key = keypad.getKey();
-    // Update key-press queue when key is valid
-    if (key) {
-      // Trim off the first Character and add new key
-      inputCode = inputCode.substring(1, 3) + key;
-      Serial.print("Input Code: ");
-      Serial.print(inputCode);
-      Serial.print("\t  Green Input: ");
-      g = inputCode.toInt();
-      Serial.println(g);
-      setRGB(r, g, 0);
-      colorTime = 0;
-    }
-    if (inputCode == "   ") {
-      colorTime = 0;
-    }
-  }
-  inputCode = "   ";
-  colorTime = 0;
-  flashLED();
-
-  Serial.println("Ready for Blue Input:");
-  while (!timedOut(rgbEntryDelay, colorTime) && !timedOut(watchdogTimeout, watchdogTime)) {
-    key = keypad.getKey();
-    // Update key-press queue when key is valid
-    if (key) {
-      // Trim off the first Character and add new key
-      inputCode = inputCode.substring(1, 3) + key;
-      Serial.print("Input Code: ");
-      Serial.print(inputCode);
-      Serial.print("\t  Blue Input: ");
-      b = inputCode.toInt();
-      Serial.println(b);
-      setRGB(r, g, b);
-      colorTime = 0;
-    }
-    if (inputCode == "   ") {
-      colorTime = 0;
-    }
-  }
-  inputCode = "   ";
-  colorTime = 0;
-  watchdogTime = 0;
-
-  // Validate Input Code
-  result = inRange(r, hanPurple_r, 10) &&
-    inRange(g, hanPurple_g, 10) &&
-    inRange(b, hanPurple_b, 10);
+  bool result = updateRGBInput();
   if (result) {
-    Serial.println("RGB Input Passed!");
-    setRGB(0, 0, 0);
-  } else {
-    Serial.println("RGB Input Failed.");
+    started = false;
   }
-
   return result;
 }
 
@@ -355,6 +267,7 @@ void setup() {
   pinMode(rgbLEDPinR, OUTPUT);
   pinMode(rgbLEDPinG, OUTPUT);
   pinMode(rgbLEDPinB, OUTPUT);
+  initRGBButtons();
   initWirePins();
   // Setup Servo
   knockServo.attach(servoPin);

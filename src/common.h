@@ -48,9 +48,6 @@ const uint8_t hanPurple_b = 250;
 
 const String keyCode = "1B5";
 const char morseExpectation = '2';
-const uint32_t rgbEntryDelay = 2000; // ms
-const uint32_t watchdogTimeout = (uint32_t)60*(uint32_t)1000; // ms
-
 /********************* OTHER FUNCTIONS ****************************************/
 void unlock(void);
 void flashLED(void);

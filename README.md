@@ -9,6 +9,63 @@ View more information on my blog: https://blog.stanleysolutionsnw.com/a-differen
 
 ![lock-box](https://engineerjoe440.github.io/stanley-solutions-blog/263718619_489805155698943_4659655016610554471_n.jpg)
 
+## Puzzle order
+
+The puzzles must be solved in the following order:
+
+| Order | Puzzle | Goal |
+|------:|--------|------|
+| 1 | [Matrix keypad](#matrix-keypad) | Enter the keypad code. |
+| 2 | [Binary switches](#binary-switches) | Set two binary values on the four-position switch bank. |
+| 3 | [Morse wire](#morse-wire) | Follow the Morse prompt to cut or enter a wire response. |
+| 4 | [RGB color](#rgb-color-puzzle) | Match the displayed RGB target color. |
+| 5 | [Compass](#compass) | Point the box north. |
+| 6 | [Knock](#knock) | Repeat the prompted knock sequence. |
+
+## Matrix keypad
+
+The keypad tracks the last three characters entered. Enter `1B5` in that order
+to pass the keypad stage. If more characters are entered, the most recent
+three characters remain the active input.
+
+## Binary switches
+
+Set the four binary switches to display `4`, as determined by the 1, 2, 4,
+and 8 switch positions. After that value is held, set the switches to display
+`13`. The 7-segment display shows the required value for each step.
+
+## Morse wire
+
+Every 20 seconds, the box sends a Morse-code prompt. The prompt identifies
+one of the available green, red, or black wires at random. Cut the prompted
+wire to advance. When no cut wire is available, the prompt instead sends
+`two`, and entering `2` on the keypad provides the answer.
+
+## RGB color puzzle
+
+The LED first displays the target color for five seconds. Hold the red, green,
+or blue button to increase that channel; the channels can be adjusted in any
+order or simultaneously, and wrap from 255 to 0. The LED shows the current mix.
+After five seconds without a change, the LED flashes white twice and displays
+the target again. If the mix matches the target within the puzzle's tolerance,
+the box advances; otherwise, adjustment resumes with the previous mix. Button
+input is ignored while the flashes and target are displayed. Connect the red,
+green, and blue buttons to pins 28, 29, and 30 respectively, with each button
+switching its pin to ground (the internal pull-ups are enabled).
+
+## Compass
+
+Hold the box so it points north. The compass checks repeated heading readings;
+the box advances while the measured heading remains within 20 degrees of
+the north-bearing threshold.
+
+## Knock
+
+The box demonstrates the “Shave and a Haircut” rhythm with the servo and
+then waits for the user's knocks. Detection is based on a calibrated knock
+threshold, and two detected knocks are enough to advance to the unlocked
+state.
+
 ## Materials
 
 | Description              | Link                            | Note                                                    |
