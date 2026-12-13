@@ -23,6 +23,13 @@ bool inRange(uint16_t value, uint16_t target, uint16_t tolerance) {
     return value >= target - tolerance && value <= target + tolerance;
 }
 
+int analogRead(uint8_t) { return 0; }
+void randomSeed(unsigned long) {}
+long random(long, long) {
+    static long next;
+    return next++ % 3;
+}
+
 static void displayIs(uint8_t r, uint8_t g, uint8_t b) {
     assert(displayed.red == r && displayed.green == g && displayed.blue == b);
 }
@@ -106,6 +113,53 @@ int main() {
     assert(!tick(4999));
     assert(tick(1));
     displayIs(0, 0, 0);
+
+    // Pattern puzzle: initRGBButtons chose R, G, B, R, G.
+    assert(colorPattern[0] == PatternRed && colorPattern[2] == PatternBlue);
+    now = 0;
+    beginColorPattern();
+    assert(!updateColorPattern());
+    displayIs(255, 0, 0);
+    now += 400, updateColorPattern();
+    displayIs(0, 0, 0);
+    now += 200, updateColorPattern();
+    displayIs(0, 255, 0);
+    now = 3000;
+    updateColorPattern();
+    displayIs(0, 0, 0);
+    now = 4000 + 100;
+    updateColorPattern();
+    displayIs(255, 0, 0);
+    now = 8000;
+    updateColorPattern();
+    assert(colorPatternScrolling());
+    now = 8000 + 7000;
+    updateColorPattern();
+    assert(!colorPatternScrolling());
+    const int order[] = {redButton, greenButton, blueButton, redButton, greenButton};
+    const int clicks[] = {0, 600, 1250, 1800, 2400};
+    const uint32_t base = now + 500;
+    for (int i = 0; i < 5; ++i) {
+        now = base + clicks[i];
+        pins[order[i]] = LOW;
+        bool done = updateColorPattern();
+        assert(done == (i == 4));
+        pins[order[i]] = HIGH;
+        now += 40;
+    }
+
+    // A wrong color restarts the pattern display.
+    beginColorPattern();
+    now += 8000;
+    updateColorPattern();
+    now += 7000;
+    updateColorPattern();
+    now += 100;
+    pins[greenButton] = LOW;
+    assert(!updateColorPattern());
+    pins[greenButton] = HIGH;
+    now += 1, updateColorPattern();
+    displayIs(255, 0, 0);
 
     std::puts("RGB input tests passed");
 }

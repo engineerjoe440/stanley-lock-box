@@ -1,11 +1,12 @@
 # Christmas Lock Box
 
-*over-engineering gift wrapping since 2021*
+> *over-engineering gift wrapping since 2021*
 
 The Christmas Lock Box is a wooden lock-box with an electronic release mechanism built specifically to provide
 a variety of lock mechanisms for a variety of challenging fun.
 
-View more information on my blog: https://blog.stanleysolutionsnw.com/a-different-way-to-wrap-gifts.html
+View more information on my blog:
+[https://blog.stanleysolutionsnw.com/a-different-way-to-wrap-gifts.html](https://blog.stanleysolutionsnw.com/a-different-way-to-wrap-gifts.html)
 
 ![lock-box](https://engineerjoe440.github.io/stanley-solutions-blog/263718619_489805155698943_4659655016610554471_n.jpg)
 
@@ -14,19 +15,30 @@ View more information on my blog: https://blog.stanleysolutionsnw.com/a-differen
 The puzzles must be solved in the following order:
 
 | Order | Puzzle | Goal |
-|------:|--------|------|
+| ----: | ------ | ---- |
 | 1 | [Matrix keypad](#matrix-keypad) | Enter the keypad code. |
-| 2 | [Binary switches](#binary-switches) | Set two binary values on the four-position switch bank. |
-| 3 | [Morse wire](#morse-wire) | Follow the Morse prompt to cut or enter a wire response. |
-| 4 | [RGB color](#rgb-color-puzzle) | Match the displayed RGB target color. |
-| 5 | [Compass](#compass) | Point the box north. |
-| 6 | [Knock](#knock) | Repeat the prompted knock sequence. |
+| 2 | [RGB pattern](#rgb-pattern-puzzle) | Press the buttons to match the flashed color pattern. |
+| 3 | [Binary switches](#binary-switches) | Set two binary values on the four-position switch bank. |
+| 4 | [Morse wire](#morse-wire) | Follow the Morse prompt to cut or enter a wire response. |
+| 5 | [RGB color](#rgb-color-puzzle) | Match the displayed RGB target color. |
+| 6 | [Compass](#compass) | Point the box north. |
+| 7 | [Knock](#knock) | Repeat the prompted knock sequence. |
 
 ## Matrix keypad
 
 The keypad tracks the last three characters entered. Enter `1B5` in that order
 to pass the keypad stage. If more characters are entered, the most recent
 three characters remain the active input.
+
+## RGB pattern puzzle
+
+At startup a random five-color sequence of red, green, and blue is chosen and
+printed to the serial console (e.g. `RGB Pattern: RGBRG`). The RGB LED flashes
+the sequence twice (400 ms on every 600 ms), then the 7-segment display scrolls
+"Match the pattern". Press the matching red, green, and blue buttons in order,
+roughly in time with the flashes (each press within 300 ms of its expected
+time, measured from the first press). A wrong color, bad timing, or three
+seconds of inactivity replays the pattern.
 
 ## Binary switches
 
@@ -68,21 +80,21 @@ state.
 
 ## Materials
 
-| Description              | Link                            | Note                                                    |
-|--------------------------|---------------------------------|---------------------------------------------------------|
-| Wooden Box               | https://a.co/d/jcqNhWo (Amazon) |                                                         |
-| 12V Battery              | https://a.co/d/hcnMab9 (Amazon) |                                                         |
-| Arduino Mega             | https://a.co/d/dSJC2gP (Amazon) |                                                         |
-| Solenoid Latch           | https://a.co/d/2qauB1N (Amazon) |                                                         |
-| Rotary Switches          | https://a.co/d/37TKXBy (Amazon) |                                                         |
-| Slide-Switches           | https://a.co/d/eWj50A7 (Amazon) |                                                         |
-| 7-Segment LED Displays   | https://a.co/d/6R7Bvk0 (Amazon) |                                                         |
-| Matrix Keypad            | https://a.co/d/iopOzlX (Amazon) |                                                         |
-| LED Mounts               | https://a.co/d/decipzy (Amazon) |                                                         |
-| Power Transistor         | https://a.co/d/66PgUm3 (Amazon) | Ensure Transistor is large enough for solenoid load.    |
-| Piezo Electric Beeper    | https://a.co/d/10LGunH (Amazon) |                                                         |
-| Compass Magnetometer     | https://a.co/d/c4yp0xJ (Amazon) |                                                         |
+| Description | Link | Note |
+| --- | --- | --- |
+| Wooden Box | <https://a.co/d/jcqNhWo> (Amazon) | |
+| 12V Battery | <https://a.co/d/hcnMab9> (Amazon) | |
+| Arduino Mega | <https://a.co/d/dSJC2gP> (Amazon) | |
+| Solenoid Latch | <https://a.co/d/2qauB1N> (Amazon) | |
+| Rotary Switches | <https://a.co/d/37TKXBy> (Amazon) | |
+| Slide-Switches | <https://a.co/d/eWj50A7> (Amazon) | |
+| 7-Segment LED Displays | <https://a.co/d/6R7Bvk0> (Amazon) | |
+| Matrix Keypad | <https://a.co/d/iopOzlX> (Amazon) | |
+| LED Mounts | <https://a.co/d/decipzy> (Amazon) | |
+| Power Transistor | <https://a.co/d/66PgUm3> (Amazon) | Ensure Transistor is large enough for solenoid load. |
+| Piezo Electric Beeper | <https://a.co/d/10LGunH> (Amazon) | |
+| Compass Magnetometer | <https://a.co/d/c4yp0xJ> (Amazon) | |
 
 > ***NOTE:***
-> 
+>
 > Various other resistors, LEDs, and other items were also used, but they're at your own discretion.

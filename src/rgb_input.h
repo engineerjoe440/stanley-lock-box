@@ -15,8 +15,16 @@ struct RGBInputColor {
 
 extern RGBInputColor rgbInputColor;
 
+const uint8_t patternLength = 5;
+enum PatternColor : uint8_t { PatternRed, PatternGreen, PatternBlue };
+
+extern PatternColor colorPattern[patternLength];
+
 void initRGBButtons();
 void beginRGBInput();
 bool updateRGBInput();
+void beginColorPattern();
+bool updateColorPattern();
+bool colorPatternScrolling();
 
 #endif // RGB_INPUT_H

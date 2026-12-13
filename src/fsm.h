@@ -9,6 +9,7 @@
 enum lock_stage {
     INIT,
     KEYPAD,
+    RGB_PATTERN,
     BINARY_CODE,
     MORSE,
     RGB_SET,
@@ -21,6 +22,7 @@ enum lock_stage {
 const char* stateNames[] = {
     IDNAME(INIT),
     IDNAME(KEYPAD),
+    IDNAME(RGB_PATTERN),
     IDNAME(BINARY_CODE),
     IDNAME(MORSE),
     IDNAME(RGB_SET),

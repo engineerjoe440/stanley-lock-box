@@ -182,6 +182,32 @@ bool caseState_rgbLED(void) {
   return result;
 }
 
+bool caseState_rgbPattern(void) {
+  static bool started = false;
+  static bool scrolling = false;
+  if (!started) {
+    beginColorPattern();
+    started = true;
+  }
+  bool result = updateColorPattern();
+  if (colorPatternScrolling()) {
+    if (!scrolling) {
+      scrolling = true;
+      ledSegment.clearScreen();
+      ledSegment.display("Match the pattern", true, false, 4);
+    }
+    ledSegment.refresh()->scrollLeft(300);
+  } else if (scrolling) {
+    scrolling = false;
+    ledSegment.clearScreen();
+  }
+  if (result) {
+    started = false;
+    setRGB(0, 0, 0);
+  }
+  return result;
+}
+
 bool caseState_compass(void) {
   // Evaluate the Heading of the Box, Look for North-Bearing
   static float headings[] = {90, 90, 90, 90, 90, 90, 90};
@@ -350,6 +376,12 @@ void loop() {
     
     case KEYPAD:
       if (caseState_keypad()) {
+        nextState = RGB_PATTERN;
+      }
+      break;
+
+    case RGB_PATTERN:
+      if (caseState_rgbPattern()) {
         nextState = BINARY_CODE;
       }
       break;
