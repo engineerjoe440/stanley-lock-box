@@ -1,6 +1,16 @@
 /*******************************************************************************
  * StanleyLockBox
- * Joe Stanley | Stanley Solutions | 2025
+ * Joe Stanley | Stanley Solutions | 2026
+ *
+ * Puzzle/lock history (approximate, based on repository commits):
+ * 2021: Added keypad code, servo-prompted knock detection, and solenoid unlock.
+ * 2022: Added binary switch puzzle with seven-segment display prompts.
+ * 2023: Added Morse-code keypad response and compass-heading puzzles;
+ *       organized puzzle progression into a state machine.
+ * 2024: No puzzle or lock changes recorded.
+ * 2025: Added Morse-prompted wire cutting and RGB color matching; fixed servo.
+ * 2026: Updated wire handling and RGB color input with buttons; added an
+ *       RGB LED pattern-matching puzzle.
  ******************************************************************************/
 
 #include <Arduino.h>
